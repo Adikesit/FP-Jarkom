@@ -24,7 +24,6 @@
 | **Ursus** | Client Uji | PC LP | `netics-pc` |
 | **SRV-Yan** | Server DNS (`named`) & HTTP (`nginx`), alamat tetap via DHCP static lease | Laptop kelompok (VM Ubuntu bridged) | `netics-pc` |
 | **NAT1 / WAN ITS** | Uplink ke internet | Kabel ethernet WAN ITS (LP2) | `NAT1` |
-| **Laptop** | Pengelolaan MikroTik melalui jaringan backbone | Laptop dari kelompok | - |
 
 ### Pemetaan Port
 
@@ -193,21 +192,21 @@ add server=dhcp-yan address=192.191.2.130 mac-address=<MAC_SRV_YAN> comment="Sta
 /routing ospf area add name=backbone instance=ospf-inst area-id=0.0.0.0
 /routing ospf interface-template
 add area=backbone interfaces=ether2,ether3 type=ptp
-add area=backbone interfaces=ether1,ether5 passive=yes
+add area=backbone interfaces=ether1,ether5 passive
 
 # R2 - OSPF (RouterOS v7)
 /routing ospf instance add name=ospf-inst router-id=2.2.2.2
 /routing ospf area add name=backbone instance=ospf-inst area-id=0.0.0.0
 /routing ospf interface-template
 add area=backbone interfaces=ether2,ether3 type=ptp
-add area=backbone interfaces=ether4,ether5 passive=yes
+add area=backbone interfaces=ether4,ether5 passive
 
 # R3 - OSPF (RouterOS v7)
 /routing ospf instance add name=ospf-inst router-id=3.3.3.3
 /routing ospf area add name=backbone instance=ospf-inst area-id=0.0.0.0
 /routing ospf interface-template
 add area=backbone interfaces=ether2,ether3 type=ptp
-add area=backbone interfaces=ether1,ether4,ether5 passive=yes
+add area=backbone interfaces=ether1,ether4,ether5 passive
 ```
 
 ![Tabel Routing OSPF](<!-- masukkan screenshot /routing ospf neighbor dan /ip route -->)
