@@ -79,8 +79,10 @@ add area=backbone interfaces=ether1,ether4,ether5 passive</code></pre></article>
 /ip dhcp-client add interface=ether4 disabled=no
 /ip firewall nat add chain=srcnat out-interface=ether4 action=masquerade</code></pre></article></section>
 <section id="langkah-8" data-step><h2><span class="num">8</span> DNS dan HTTP</h2><article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Instalasi paket</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>echo &quot;nameserver 8.8.8.8&quot; &gt; /etc/resolv.conf
-apk update
+apk update && apk upgrade
 apk add nginx bind bind-tools openssh</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Menyiapkan direktori BIND</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>mkdir -p /etc/bind /var/cache/bind
+chown -R named:named /var/cache/bind</code></pre></article>
 <article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/bind/named.conf.options</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>options {
     directory &quot;/var/cache/bind&quot;;
     forwarders {
@@ -94,6 +96,10 @@ apk add nginx bind bind-tools openssh</code></pre></article>
     type master;
     file &quot;/etc/bind/db.netics.org&quot;;
 };</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/bind/named.conf</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>cat &lt;&lt; 'EOF' &gt; /etc/bind/named.conf
+include &quot;/etc/bind/named.conf.options&quot;;
+include &quot;/etc/bind/named.conf.local&quot;;
+EOF</code></pre></article>
 <article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/bind/db.netics.org</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>$TTL    604800
 @       IN      SOA     ns1.netics.org. admin.netics.org. (
                               2         ; Serial
