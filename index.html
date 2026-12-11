@@ -78,7 +78,10 @@ add area=backbone interfaces=ether1,ether4,ether5 passive</code></pre></article>
 <section id="langkah-7" data-step><h2><span class="num">7</span> NAT dan default route</h2><article data-device="R1"><div class="row"><h3>R1 <small>DHCP Client pada ether4 &amp; Masquerade</small></h3><button type="button" class="copy" aria-label="Salin R1: NAT dan default route">Salin</button></div><pre tabindex="0"><code># R1 - DHCP Client pada ether4 &amp; Masquerade
 /ip dhcp-client add interface=ether4 disabled=no
 /ip firewall nat add chain=srcnat out-interface=ether4 action=masquerade</code></pre></article></section>
-<section id="langkah-8" data-step><h2><span class="num">8</span> DNS dan HTTP</h2><article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/bind/named.conf.options</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>options {
+<section id="langkah-8" data-step><h2><span class="num">8</span> DNS dan HTTP</h2><article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Instalasi paket</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>echo &quot;nameserver 8.8.8.8&quot; &gt; /etc/resolv.conf
+apk update
+apk add nginx bind bind-tools openssh</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/bind/named.conf.options</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>options {
     directory &quot;/var/cache/bind&quot;;
     forwarders {
         1.1.1.1;
