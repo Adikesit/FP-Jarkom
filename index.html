@@ -60,21 +60,21 @@ add server=dhcp-yan address=192.191.2.130 mac-address=&lt;MAC_SRV_YAN&gt; commen
 /routing ospf area add name=backbone instance=ospf-inst area-id=0.0.0.0
 /routing ospf interface-template
 add area=backbone interfaces=ether2,ether3 type=ptp
-add area=backbone interfaces=ether1,ether5 passive=yes
+add area=backbone interfaces=ether1,ether5 passive
 </code></pre></article>
 <article data-device="R2"><div class="row"><h3>R2 <small>OSPF (RouterOS v7)</small></h3><button type="button" class="copy" aria-label="Salin R2: OSPF">Salin</button></div><pre tabindex="0"><code># R2 - OSPF (RouterOS v7)
 /routing ospf instance add name=ospf-inst router-id=2.2.2.2
 /routing ospf area add name=backbone instance=ospf-inst area-id=0.0.0.0
 /routing ospf interface-template
 add area=backbone interfaces=ether2,ether3 type=ptp
-add area=backbone interfaces=ether4,ether5 passive=yes
+add area=backbone interfaces=ether4,ether5 passive
 </code></pre></article>
 <article data-device="R3"><div class="row"><h3>R3 <small>OSPF (RouterOS v7)</small></h3><button type="button" class="copy" aria-label="Salin R3: OSPF">Salin</button></div><pre tabindex="0"><code># R3 - OSPF (RouterOS v7)
 /routing ospf instance add name=ospf-inst router-id=3.3.3.3
 /routing ospf area add name=backbone instance=ospf-inst area-id=0.0.0.0
 /routing ospf interface-template
 add area=backbone interfaces=ether2,ether3 type=ptp
-add area=backbone interfaces=ether1,ether4,ether5 passive=yes</code></pre></article></section>
+add area=backbone interfaces=ether1,ether4,ether5 passive</code></pre></article></section>
 <section id="langkah-7" data-step><h2><span class="num">7</span> NAT dan default route</h2><article data-device="R1"><div class="row"><h3>R1 <small>DHCP Client pada ether4 &amp; Masquerade</small></h3><button type="button" class="copy" aria-label="Salin R1: NAT dan default route">Salin</button></div><pre tabindex="0"><code># R1 - DHCP Client pada ether4 &amp; Masquerade
 /ip dhcp-client add interface=ether4 disabled=no
 /ip firewall nat add chain=srcnat out-interface=ether4 action=masquerade</code></pre></article></section>
