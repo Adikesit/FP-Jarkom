@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Praktikum Jarkom · Konfigurasi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182a40;font:16px/1.55 system-ui,sans-serif}main{max-width:64rem;margin:auto;padding:1rem}header,article{background:#fff;border:1px solid #cbd8e7;border-radius:.6rem;padding:1rem}header{border-top:5px solid #1f3a5f}h1,h2,h3,p{margin:0}.hint{color:#495e76;margin:.45rem 0}.warn{border-left:4px solid #b16c13;background:#fff4dc;padding:.5rem .75rem;margin:.8rem 0}.filters,nav{display:flex;flex-wrap:wrap;gap:.45rem;padding:.6rem 0}a,button{font:inherit;border:1px solid #a4b5c9;border-radius:.35rem;padding:.25rem .6rem;background:white;color:#16427d;text-decoration:none}button{cursor:pointer}button[aria-pressed=true],.copy{background:#1f497c;color:white}.row{display:flex;justify-content:space-between;align-items:start;gap:.75rem}small{display:block;font-weight:400;color:#4c5f74;overflow-wrap:anywhere}section{margin:1rem 0}h2{font-size:1.1rem;padding:.55rem .8rem;border-radius:.4rem;background:#1f3a5f;color:#fff}.num{display:inline-block;min-width:1.55rem;text-align:center;background:#fff;color:#1f3a5f;border-radius:.8rem;margin-right:.3rem}article{margin:.65rem 0}h3{font-size:1rem}pre{max-width:100%;overflow:auto;background:#0d1117;color:#e6edf3;padding:.75rem;border-radius:.4rem;margin:.5rem 0 0}code{font:14px/1.5 Consolas,monospace}#report{min-height:1.55em;color:#204975}.filters [hidden],article[hidden],section[hidden],a[hidden]{display:none}:focus-visible{outline:3px solid #a26500;outline-offset:3px}
+</style></head><body><main>
+<header><h1>Final Praktikum Jarkom</h1><p class="hint">Konfigurasi dari <code>README.md</code> · Bagian A</p>
+<p class="warn">Perintah disalin dari README tanpa perubahan. Cek prefix IP dan port sebelum menempel. Isi placeholder seperti MAC SRV-Yan dengan nilai milikmu. Blok file BIND/NGINX ditempel di file yang tertera, bukan di terminal.</p>
+<div class="filters" aria-label="Filter perangkat"><button type="button" data-filter="Semua" aria-pressed="true">Semua</button><button type="button" data-filter="R1" aria-pressed="false">R1</button><button type="button" data-filter="R2" aria-pressed="false">R2</button><button type="button" data-filter="R3" aria-pressed="false">R3</button><button type="button" data-filter="SRV-Yan" aria-pressed="false">SRV-Yan</button><button type="button" data-filter="Umum" aria-pressed="false">Backup</button></div>
+<nav aria-label="Langkah"><a data-link="3" href="#langkah-3">3. Alamat interface router</a><a data-link="4" href="#langkah-4">4. DHCP dan static lease</a><a data-link="5" href="#langkah-5">5. OSPF</a><a data-link="7" href="#langkah-7">7. NAT dan default route</a><a data-link="8" href="#langkah-8">8. DNS dan HTTP</a><a data-link="10" href="#langkah-10">10. Firewall</a><a data-link="11" href="#langkah-11">11. Backup dan export</a></nav>
+<p id="report" role="status">19 blok konfigurasi. Pilih perangkat atau langsung klik Salin.</p></header>
+<section id="langkah-3" data-step><h2><span class="num">3</span> Alamat interface router</h2><article data-device="R1"><div class="row"><h3>R1</h3><button type="button" class="copy" aria-label="Salin R1: Alamat interface router">Salin</button></div><pre tabindex="0"><code># R1
+/system identity set name=R1
+/ip address
+add address=192.191.0.1/24 interface=ether1 comment=&quot;LAN RhodesIsland&quot;
+add address=192.191.2.193/30 interface=ether2 comment=&quot;Link R1-R2&quot;
+add address=192.191.2.197/30 interface=ether3 comment=&quot;Link R1-R3&quot;
+add address=192.191.2.161/27 interface=ether5 comment=&quot;Backbone&quot;
+</code></pre></article>
+<article data-device="R2"><div class="row"><h3>R2</h3><button type="button" class="copy" aria-label="Salin R2: Alamat interface router">Salin</button></div><pre tabindex="0"><code># R2
+/system identity set name=R2
+/ip address
+add address=192.191.2.194/30 interface=ether2 comment=&quot;Link R1-R2&quot;
+add address=192.191.2.201/30 interface=ether3 comment=&quot;Link R2-R3&quot;
+add address=192.191.1.1/24 interface=ether4 comment=&quot;LAN Ursus&quot;
+add address=192.191.2.162/27 interface=ether5 comment=&quot;Backbone&quot;
+</code></pre></article>
+<article data-device="R3"><div class="row"><h3>R3</h3><button type="button" class="copy" aria-label="Salin R3: Alamat interface router">Salin</button></div><pre tabindex="0"><code># R3
+/system identity set name=R3
+/ip address
+add address=192.191.2.129/27 interface=ether1 comment=&quot;LAN Yan&quot;
+add address=192.191.2.202/30 interface=ether2 comment=&quot;Link R2-R3&quot;
+add address=192.191.2.198/30 interface=ether3 comment=&quot;Link R1-R3&quot;
+add address=192.191.2.1/25 interface=ether4 comment=&quot;LAN Laterano&quot;
+add address=192.191.2.163/27 interface=ether5 comment=&quot;Backbone&quot;</code></pre></article></section>
+<section id="langkah-4" data-step><h2><span class="num">4</span> DHCP dan static lease</h2><article data-device="R1"><div class="row"><h3>R1 <small>DHCP Server RhodesIsland</small></h3><button type="button" class="copy" aria-label="Salin R1: DHCP dan static lease">Salin</button></div><pre tabindex="0"><code># R1 - DHCP Server RhodesIsland
+/ip pool add name=pool-rhodes ranges=192.191.0.21-192.191.0.254
+/ip dhcp-server add name=dhcp-rhodes interface=ether1 address-pool=pool-rhodes disabled=no
+/ip dhcp-server network add address=192.191.0.0/24 gateway=192.191.0.1 dns-server=192.191.2.130
+</code></pre></article>
+<article data-device="R2"><div class="row"><h3>R2 <small>DHCP Server Ursus</small></h3><button type="button" class="copy" aria-label="Salin R2: DHCP dan static lease">Salin</button></div><pre tabindex="0"><code># R2 - DHCP Server Ursus
+/ip pool add name=pool-ursus ranges=192.191.1.21-192.191.1.254
+/ip dhcp-server add name=dhcp-ursus interface=ether4 address-pool=pool-ursus disabled=no
+/ip dhcp-server network add address=192.191.1.0/24 gateway=192.191.1.1 dns-server=192.191.2.130
+</code></pre></article>
+<article data-device="R3"><div class="row"><h3>R3 <small>DHCP Server Laterano &amp; Yan (dengan Static Lease SRV-Yan)</small></h3><button type="button" class="copy" aria-label="Salin R3: DHCP dan static lease">Salin</button></div><pre tabindex="0"><code># R3 - DHCP Server Laterano &amp; Yan (dengan Static Lease SRV-Yan)
+/ip pool
+add name=pool-laterano ranges=192.191.2.21-192.191.2.126
+add name=pool-yan ranges=192.191.2.135-192.191.2.158
+/ip dhcp-server
+add name=dhcp-laterano interface=ether4 address-pool=pool-laterano disabled=no
+add name=dhcp-yan interface=ether1 address-pool=pool-yan disabled=no
+/ip dhcp-server network
+add address=192.191.2.0/25 gateway=192.191.2.1 dns-server=192.191.2.130
+add address=192.191.2.128/27 gateway=192.191.2.129 dns-server=192.191.2.130
+/ip dhcp-server lease
+add server=dhcp-yan address=192.191.2.130 mac-address=&lt;MAC_SRV_YAN&gt; comment=&quot;Static Lease SRV-Yan&quot;</code></pre></article></section>
+<section id="langkah-5" data-step><h2><span class="num">5</span> OSPF</h2><article data-device="R1"><div class="row"><h3>R1 <small>OSPF (RouterOS v7)</small></h3><button type="button" class="copy" aria-label="Salin R1: OSPF">Salin</button></div><pre tabindex="0"><code># R1 - OSPF (RouterOS v7)
+/routing ospf instance add name=ospf-inst router-id=1.1.1.1 originate-default=if-installed
+/routing ospf area add name=backbone instance=ospf-inst area-id=0.0.0.0
+/routing ospf interface-template
+add area=backbone interfaces=ether2,ether3 type=ptp
+add area=backbone interfaces=ether1,ether5 passive=yes
+</code></pre></article>
+<article data-device="R2"><div class="row"><h3>R2 <small>OSPF (RouterOS v7)</small></h3><button type="button" class="copy" aria-label="Salin R2: OSPF">Salin</button></div><pre tabindex="0"><code># R2 - OSPF (RouterOS v7)
+/routing ospf instance add name=ospf-inst router-id=2.2.2.2
+/routing ospf area add name=backbone instance=ospf-inst area-id=0.0.0.0
+/routing ospf interface-template
+add area=backbone interfaces=ether2,ether3 type=ptp
+add area=backbone interfaces=ether4,ether5 passive=yes
+</code></pre></article>
+<article data-device="R3"><div class="row"><h3>R3 <small>OSPF (RouterOS v7)</small></h3><button type="button" class="copy" aria-label="Salin R3: OSPF">Salin</button></div><pre tabindex="0"><code># R3 - OSPF (RouterOS v7)
+/routing ospf instance add name=ospf-inst router-id=3.3.3.3
+/routing ospf area add name=backbone instance=ospf-inst area-id=0.0.0.0
+/routing ospf interface-template
+add area=backbone interfaces=ether2,ether3 type=ptp
+add area=backbone interfaces=ether1,ether4,ether5 passive=yes</code></pre></article></section>
+<section id="langkah-7" data-step><h2><span class="num">7</span> NAT dan default route</h2><article data-device="R1"><div class="row"><h3>R1 <small>DHCP Client pada ether4 &amp; Masquerade</small></h3><button type="button" class="copy" aria-label="Salin R1: NAT dan default route">Salin</button></div><pre tabindex="0"><code># R1 - DHCP Client pada ether4 &amp; Masquerade
+/ip dhcp-client add interface=ether4 disabled=no
+/ip firewall nat add chain=srcnat out-interface=ether4 action=masquerade</code></pre></article></section>
+<section id="langkah-8" data-step><h2><span class="num">8</span> DNS dan HTTP</h2><article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/bind/named.conf.options</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>options {
+    directory &quot;/var/cache/bind&quot;;
+    forwarders {
+        1.1.1.1;
+        8.8.8.8;
+    };
+    dnssec-validation auto;
+    listen-on-v6 { any; };
+};</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/bind/named.conf.local</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>zone &quot;netics.org&quot; {
+    type master;
+    file &quot;/etc/bind/db.netics.org&quot;;
+};</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/bind/db.netics.org</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>$TTL    604800
+@       IN      SOA     ns1.netics.org. admin.netics.org. (
+                              2         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      ns1.netics.org.
+ns1     IN      A       192.191.2.130
+www     IN      A       192.191.2.130</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Validasi dan restart BIND9</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>sudo named-checkconf
+sudo named-checkzone netics.org /etc/bind/db.netics.org
+sudo systemctl restart bind9</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/nginx/sites-available/netics.org</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>server {
+    listen 80;
+    server_name www.netics.org;
+
+    root /var/www/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}</code></pre></article></section>
+<section id="langkah-10" data-step><h2><span class="num">10</span> Firewall</h2><article data-device="R3"><div class="row"><h3>R3 <small>Melindungi SRV-Yan di sisi tujuan (192.191.2.130) &amp; meneruskan Laterano -&gt; Ursus</small></h3><button type="button" class="copy" aria-label="Salin R3: Firewall">Salin</button></div><pre tabindex="0"><code># R3 - Melindungi SRV-Yan di sisi tujuan (192.191.2.130) &amp; meneruskan Laterano -&gt; Ursus
+/ip firewall filter
+add chain=forward connection-state=established,related action=accept comment=&quot;Stateful Accept&quot;
+add chain=forward connection-state=invalid action=drop comment=&quot;Drop Invalid&quot;
+add chain=forward dst-address=192.191.2.130 protocol=udp dst-port=53 action=accept comment=&quot;Rule 1: DNS UDP -&gt; SRV-Yan&quot;
+add chain=forward dst-address=192.191.2.130 protocol=tcp dst-port=53 action=accept comment=&quot;Rule 1: DNS TCP -&gt; SRV-Yan&quot;
+add chain=forward dst-address=192.191.2.130 protocol=tcp dst-port=80 action=accept comment=&quot;Rule 1: HTTP -&gt; SRV-Yan&quot;
+add chain=forward dst-address=192.191.2.130 protocol=icmp action=accept comment=&quot;Rule 1: ICMP -&gt; SRV-Yan&quot;
+add chain=forward src-address=192.191.0.0/24 dst-address=192.191.2.130 protocol=tcp dst-port=22 action=accept comment=&quot;Rule 2: RhodesIsland SSH -&gt; SRV-Yan&quot;
+add chain=forward dst-address=192.191.2.130 action=drop log=yes log-prefix=&quot;DROP-SRV-YAN&quot; comment=&quot;Rule 3: Drop selain rule di atas -&gt; SRV-Yan&quot;
+add chain=forward src-address=192.191.2.0/25 dst-address=192.191.1.0/24 action=accept comment=&quot;Rule 5: Laterano -&gt; Ursus&quot;
+</code></pre></article>
+<article data-device="R2"><div class="row"><h3>R2 <small>Membatasi Ursus (192.191.1.0/24) di sisi sumber &amp; mengizinkan RhodesIsland/Laterano -&gt; Ursus</small></h3><button type="button" class="copy" aria-label="Salin R2: Firewall">Salin</button></div><pre tabindex="0"><code># R2 - Membatasi Ursus (192.191.1.0/24) di sisi sumber &amp; mengizinkan RhodesIsland/Laterano -&gt; Ursus
+/ip firewall filter
+add chain=forward connection-state=established,related action=accept comment=&quot;Stateful Accept&quot;
+add chain=forward connection-state=invalid action=drop comment=&quot;Drop Invalid&quot;
+add chain=forward src-address=192.191.1.0/24 dst-address=192.191.2.130 protocol=udp dst-port=53 action=accept comment=&quot;Rule 1: Ursus DNS UDP -&gt; SRV-Yan&quot;
+add chain=forward src-address=192.191.1.0/24 dst-address=192.191.2.130 protocol=tcp dst-port=53 action=accept comment=&quot;Rule 1: Ursus DNS TCP -&gt; SRV-Yan&quot;
+add chain=forward src-address=192.191.1.0/24 dst-address=192.191.2.130 protocol=tcp dst-port=80 action=accept comment=&quot;Rule 1: Ursus HTTP -&gt; SRV-Yan&quot;
+add chain=forward src-address=192.191.1.0/24 dst-address=192.191.2.130 protocol=icmp action=accept comment=&quot;Rule 1: Ursus ICMP -&gt; SRV-Yan&quot;
+add chain=forward src-address=192.191.1.0/24 dst-address=192.191.2.130 action=drop log=yes log-prefix=&quot;DROP-URSUS-YAN&quot; comment=&quot;Rule 3: Ursus -&gt; SRV-Yan selain layanan diizinkan&quot;
+add chain=forward src-address=192.191.1.0/24 dst-address=!192.191.2.130 action=drop log=yes log-prefix=&quot;DROP-URSUS-OUT&quot; comment=&quot;Rule 4: Ursus -&gt; selain SRV-Yan&quot;
+add chain=forward src-address=192.191.0.0/24 dst-address=192.191.1.0/24 action=accept comment=&quot;Rule 5: RhodesIsland -&gt; Ursus&quot;
+add chain=forward src-address=192.191.2.0/25 dst-address=192.191.1.0/24 action=accept comment=&quot;Rule 5: Laterano -&gt; Ursus&quot;
+</code></pre></article>
+<article data-device="R1"><div class="row"><h3>R1 <small>Stateful &amp; izin RhodesIsland -&gt; Ursus / SRV-Yan</small></h3><button type="button" class="copy" aria-label="Salin R1: Firewall">Salin</button></div><pre tabindex="0"><code># R1 - Stateful &amp; izin RhodesIsland -&gt; Ursus / SRV-Yan
+/ip firewall filter
+add chain=forward connection-state=established,related action=accept comment=&quot;Stateful Accept&quot;
+add chain=forward connection-state=invalid action=drop comment=&quot;Drop Invalid&quot;
+add chain=forward src-address=192.191.0.0/24 dst-address=192.191.1.0/24 action=accept comment=&quot;Rule 5: RhodesIsland -&gt; Ursus&quot;
+add chain=forward src-address=192.191.0.0/24 dst-address=192.191.2.130 protocol=tcp dst-port=22 action=accept comment=&quot;Rule 2: RhodesIsland SSH -&gt; SRV-Yan&quot;</code></pre></article></section>
+<section id="langkah-11" data-step><h2><span class="num">11</span> Backup dan export</h2><article data-device="Umum"><div class="row"><h3>R1–R3 · Jalankan per router</h3><button type="button" class="copy" aria-label="Salin R1–R3 · Jalankan per router: Backup dan export">Salin</button></div><pre tabindex="0"><code># Pada masing-masing router (ganti R1 dengan R2 / R3)
+/system backup save name=R1-backup
+/export file=R1-config</code></pre></article></section>
+</main><script>
+"use strict";
+const el=id=>document.getElementById(id);
+async function copyText(text,pre,button){
+ try{await navigator.clipboard.writeText(text);}
+ catch{
+  const box=document.createElement("textarea");box.value=text;
+  box.setAttribute("readonly","");box.style.position="fixed";box.style.opacity="0";document.body.append(box);box.select();
+  let ok=false;try{ok=document.execCommand("copy");}catch{}finally{box.remove();}
+  if(!ok){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);el("report").textContent="Teks dipilih. Tekan Ctrl+C untuk menyalin.";return;}
+ }
+ button.textContent="Tersalin";el("report").textContent="Blok disalin. Tempel hanya di perangkat yang tertera.";
+ setTimeout(()=>{button.textContent="Salin";},1500);
+}
+
+for(const button of document.querySelectorAll("button.copy"))button.addEventListener("click",()=>{const pre=button.closest("article").querySelector("pre");return copyText(pre.firstElementChild.textContent,pre,button);});
+for(const button of document.querySelectorAll("[data-filter]"))button.addEventListener("click",()=>{
+ const selected=button.dataset.filter;
+ document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+ let count=0;
+ for(const section of document.querySelectorAll("[data-step]")){
+  let visible=0;
+  for(const card of section.querySelectorAll("[data-device]")){card.hidden=selected!=="Semua"&&card.dataset.device!==selected;if(!card.hidden)visible++;}
+  section.hidden=visible===0;count+=visible;
+  document.querySelector('[data-link="'+section.id.split("-")[1]+'"]').hidden=section.hidden;
+ }
+ el("report").textContent=count+" blok ditampilkan.";
+});
+</script></body></html>
