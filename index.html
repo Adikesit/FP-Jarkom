@@ -114,17 +114,113 @@ www     IN      A       192.191.2.130</code></pre></article>
 <article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Validasi dan restart BIND9</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>sudo named-checkconf
 sudo named-checkzone netics.org /etc/bind/db.netics.org
 sudo systemctl restart bind9</code></pre></article>
-<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/nginx/sites-available/netics.org</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>server {
-    listen 80;
-    server_name www.netics.org;
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/root/index.html</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>cat &gt; /root/index.html &lt;&lt; 'EOF'
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;www.netics.org&lt;/title&gt;
 
-    root /var/www/html;
-    index index.html;
+    &lt;style&gt;
+        * {
+            box-sizing: border-box;
+        }
 
-    location / {
-        try_files $uri $uri/ =404;
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 20px;
+            padding: 45px 35px;
+            text-align: center;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            color: #2563eb;
+            font-size: 2rem;
+        }
+
+        p {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        .message {
+            margin: 25px 0;
+            font-size: 1.1rem;
+            color: #334155;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #2563eb;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+    &lt;div class=&quot;container&quot;&gt;
+        &lt;h1&gt;Selamat! 🎉🎉&lt;/h1&gt;
+
+        &lt;p class=&quot;message&quot;&gt;
+            Sudah berhasil menamatkan
+            &lt;span class=&quot;highlight&quot;&gt;Praktikum Jarkom&lt;/span&gt;!
+        &lt;/p&gt;
+
+        &lt;div class=&quot;footer&quot;&gt;
+            &lt;p&gt;
+                Hosted on &lt;span class=&quot;highlight&quot;&gt;SRV-Yan&lt;/span&gt;&lt;br&gt;
+                &lt;span class=&quot;highlight&quot;&gt;B11&lt;/span&gt;
+            &lt;/p&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+EOF</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/root/nginx.conf</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>cat &gt; /root/nginx.conf &lt;&lt; 'EOF'
+worker_processes 1;
+pid /root/nginx.pid;
+error_log /root/error.log;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    default_type text/html;
+    access_log /root/access.log;
+
+    server {
+        listen 80;
+        server_name netics.org www.netics.org;
+        root /root;
+        index index.html;
     }
-}</code></pre></article></section>
+}
+EOF</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Menjalankan nginx</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>nginx -t -c /root/nginx.conf
+nginx -c /root/nginx.conf</code></pre></article></section>
 <section id="langkah-10" data-step><h2><span class="num">10</span> Firewall</h2><article data-device="R3"><div class="row"><h3>R3 <small>Melindungi SRV-Yan di sisi tujuan (192.191.2.130) &amp; meneruskan Laterano -&gt; Ursus</small></h3><button type="button" class="copy" aria-label="Salin R3: Firewall">Salin</button></div><pre tabindex="0"><code># R3 - Melindungi SRV-Yan di sisi tujuan (192.191.2.130) &amp; meneruskan Laterano -&gt; Ursus
 /ip firewall filter
 add chain=forward connection-state=established,related action=accept comment=&quot;Stateful Accept&quot;
