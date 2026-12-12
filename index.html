@@ -82,7 +82,8 @@ add area=backbone interfaces=ether1,ether4,ether5 passive</code></pre></article>
 apk update && apk upgrade
 apk add nginx bind bind-tools openssh</code></pre></article>
 <article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Menyiapkan direktori BIND</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>mkdir -p /etc/bind /var/cache/bind
-chown -R named:named /var/cache/bind</code></pre></article>
+chown -R named:named /etc/bind /var/cache/bind
+chmod -R 755 /etc/bind /var/cache/bind</code></pre></article>
 <article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/etc/bind/named.conf.options</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>options {
     directory &quot;/var/cache/bind&quot;;
     forwarders {
@@ -114,6 +115,8 @@ www     IN      A       192.191.2.130</code></pre></article>
 <article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Validasi dan restart BIND9</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>sudo named-checkconf
 sudo named-checkzone netics.org /etc/bind/db.netics.org
 sudo systemctl restart bind9</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Menjalankan BIND</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>named -c /etc/bind/named.conf -u root -g &amp;
+named -c /etc/bind/named.conf -u named</code></pre></article>
 <article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>/root/index.html</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>cat &gt; /root/index.html &lt;&lt; 'EOF'
 &lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;id&quot;&gt;
@@ -219,8 +222,14 @@ http {
     }
 }
 EOF</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Atur permission file web</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>chmod 755 /root
+chmod 644 /root/index.html</code></pre></article>
 <article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Menjalankan nginx</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>nginx -t -c /root/nginx.conf
-nginx -c /root/nginx.conf</code></pre></article></section>
+nginx -c /root/nginx.conf -g &quot;daemon off;&quot;</code></pre></article>
+<article data-device="R1, R2, R3"><div class="row"><h3>Semua Router <small>Set DNS server pada DHCP network</small></h3><button type="button" class="copy" aria-label="Salin Semua Router: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>/ip dhcp-server network set [find] dns-server=192.191.2.130
+/ip dhcp-server network print</code></pre></article>
+<article data-device="SRV-Yan"><div class="row"><h3>SRV-Yan <small>Perbarui IP dari DHCP</small></h3><button type="button" class="copy" aria-label="Salin SRV-Yan: DNS dan HTTP">Salin</button></div><pre tabindex="0"><code>ip addr flush dev eth0
+udhcpc -i eth0 -q</code></pre></article></section>
 <section id="langkah-10" data-step><h2><span class="num">10</span> Firewall</h2><article data-device="R3"><div class="row"><h3>R3 <small>Melindungi SRV-Yan di sisi tujuan (192.191.2.130) &amp; meneruskan Laterano -&gt; Ursus</small></h3><button type="button" class="copy" aria-label="Salin R3: Firewall">Salin</button></div><pre tabindex="0"><code># R3 - Melindungi SRV-Yan di sisi tujuan (192.191.2.130) &amp; meneruskan Laterano -&gt; Ursus
 /ip firewall filter
 add chain=forward connection-state=established,related action=accept comment=&quot;Stateful Accept&quot;
